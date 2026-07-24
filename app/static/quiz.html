@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quizzes — SoftBot</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="brand" href="/static/index.html">🤖 Soft<span class="brand-accent">Bot</span></a>
+  <div class="nav-links">
+    <a href="/static/index.html">Home</a>
+    <a href="/static/lessons.html">My Lessons</a>
+    <a href="/static/quiz.html">Quiz</a>
+    <a href="/static/schedule.html">Schedule</a>
+    <a href="/static/progress.html">Progress</a>
+  </div>
+</nav>
+
+<main class="quiz-shell">
+  <h1 class="page-title">Quizzes</h1>
+  <p class="page-sub">Select a lesson, generate a quiz, and test your knowledge.</p>
+
+  <!-- ── Lesson picker + generate ── -->
+  <div id="setupArea">
+    <div class="top-bar">
+      <select id="lessonSelect" class="styled-select">
+        <option value="">— Select a lesson —</option>
+      </select>
+      <button class="btn btn-primary" id="generateBtn" disabled>⚡ Generate Quiz</button>
+    </div>
+
+    <div class="alert alert-success" id="alertSuccess">✅ <span id="successMsg"></span></div>
+    <div class="alert alert-error"   id="alertError">⚠️ <span id="errorMsg"></span></div>
+
+    <!-- Quiz list for selected lesson -->
+    <div id="quizListWrap" style="display:none;">
+      <div class="section-label">Generated Quizzes</div>
+      <ul class="quiz-list" id="quizList"></ul>
+    </div>
+
+    <div id="noQuizState" style="display:none;">
+      <div class="empty-state">
+        <span class="empty-icon">📝</span>
+        <p>No quizzes yet for this lesson. Hit <strong>Generate Quiz</strong> to create one.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Active quiz ── -->
+  <div id="quizArea" style="display:none;">
+    <div class="q-header">
+      <div>
+        <div class="q-type-badge">Quiz in progress</div>
+        <div class="q-title" id="activeQuizTitle"></div>
+      </div>
+      <div class="q-progress" id="qProgress"></div>
+    </div>
+
+    <div id="questionsContainer"></div>
+
+    <div class="quiz-footer">
+      <button class="btn btn-ghost" id="backToListBtn">← Back</button>
+      <button class="btn btn-primary" id="submitBtn">Submit Quiz</button>
+    </div>
+  </div>
+
+  <!-- ── Results ── -->
+  <div id="resultsArea" style="display:none;">
+    <div class="score-card">
+      <div class="score-big" id="scoreBig"></div>
+      <div class="score-pct" id="scorePct"></div>
+      <div class="score-label" id="scoreLabel"></div>
+    </div>
+    <div id="resultsDetail"></div>
+    <div class="results-footer">
+      <button class="btn btn-ghost"    id="retakeBtn">↺ Retake</button>
+      <button class="btn btn-primary"  id="newQuizBtn">⚡ New Quiz</button>
+      <button class="btn btn-ghost"    id="backFromResultsBtn">← All Quizzes</button>
+    </div>
+  </div>
+
+</main>
+
+<script src="/static/js/utils.js"></script>
+<script>
+  // ── State ─────────────────────────────────────────────────────────────────
+  let currentLessonId = null;
+  let currentQuizId   = null;
+  let currentQuiz     = null;   // full quiz detail with questions
+  let userAnswers     = {};     // { question_id: answer_string }
+
+  // ── DOM refs ──────────────────────────────────────────────────────────────
+  const lessonSelect   = document.getElementById("lessonSelect");
+  const generateBtn    = document.getElementById("generateBtn");
+  const setupArea      = document.getElementById("setupArea");
+  const quizArea       = document.getElementById("quizArea");
+  const resultsArea    = document.getElementById("resultsArea");
+  const quizListWrap   = document.getElementById("quizListWrap");
+  const noQuizState    = document.getElementById("noQuizState");
+  const quizList       = document.getElementById("quizList");
+  const questionsEl    = document.getElementById("questionsContainer");
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  async function init() {
+    await loadLessons();
+
+    let lessonId = null;
+    const params = new URLSearchParams(location.search);
+    const pre    = params.get("lesson_id");
+
+    if (pre) {
+      lessonId = pre;
+    } else {
+      try {
+        const focusRes = await fetch("/api/focus");
+        const focus = await focusRes.json();
+        if (focus.lesson_id) lessonId = focus.lesson_id;
+      } catch { /* silent */ }
+    }
+
+    if (lessonId && lessonSelect.querySelector(`option[value="${lessonId}"]`)) {
+      lessonSelect.value = lessonId;
+      currentLessonId = lessonId;
+      generateBtn.disabled = false;
+      await autoGenerateIfFocused(lessonId);
+      await loadQuizList(lessonId);
+    }
+  }
+
+  async function loadLessons() {
+    try {
+      const res  = await fetch("/api/lessons");
+      const data = await res.json();
+      data.forEach(l => {
+        const opt = document.createElement("option");
+        opt.value = l.id; opt.textContent = l.title;
+        lessonSelect.appendChild(opt);
+      });
+    } catch { showErr("Could not load lessons."); }
+  }
+
+  lessonSelect.addEventListener("change", async () => {
+    currentLessonId = lessonSelect.value || null;
+    generateBtn.disabled = !currentLessonId;
+    if (currentLessonId) {
+      await autoGenerateIfFocused(currentLessonId);
+      await loadQuizList(currentLessonId);
+    } else { quizListWrap.style.display="none"; noQuizState.style.display="none"; }
+  });
+
+  // ── Auto-generate if this is the focused lesson and has no quizzes ──────
+  async function autoGenerateIfFocused(lessonId) {
+    try {
+      const focusRes = await fetch("/api/focus");
+      const focus = await focusRes.json();
+      if (focus.lesson_id != lessonId) return;
+
+      const quizRes = await fetch(`/api/lessons/${lessonId}/quizzes`);
+      const quizzes = await quizRes.json();
+      if (quizzes.length > 0) return;
+
+      generateBtn.disabled = true;
+      generateBtn.innerHTML = '<span class="spinner"></span> Generating…';
+      await fetch("/api/focus", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lesson_id: lessonId }),
+      });
+      generateBtn.disabled = false;
+      generateBtn.innerHTML = "⚡ Generate Quiz";
+    } catch { /* silent */ }
+  }
+
+  // ── Load quiz list ─────────────────────────────────────────────────────────
+  async function loadQuizList(lessonId) {
+    try {
+      const res  = await fetch(`/api/lessons/${lessonId}/quizzes`);
+      const data = await res.json();
+      quizList.innerHTML = "";
+      if (!data.length) {
+        quizListWrap.style.display = "none";
+        noQuizState.style.display  = "block";
+        return;
+      }
+      noQuizState.style.display  = "none";
+      quizListWrap.style.display = "block";
+      data.forEach(q => {
+        const li = document.createElement("li");
+        li.className = "quiz-item";
+        li.innerHTML = `
+          <div class="quiz-meta">
+            <span class="quiz-name">📝 ${escHtml(q.title)}</span>
+            <span class="quiz-info">${q.total_items} items · ${formatDate(q.created_at)}</span>
+          </div>
+          <div class="quiz-item-actions">
+            <span class="badge badge-blue">${q.question_type}</span>
+            <button class="btn btn-primary" onclick="startQuiz(${q.id})">Take Quiz</button>
+            <button class="btn btn-danger"  onclick="deleteQuiz(${q.id})">Delete</button>
+          </div>`;
+        quizList.appendChild(li);
+      });
+    } catch { showErr("Could not load quizzes."); }
+  }
+
+  // ── Generate ───────────────────────────────────────────────────────────────
+  generateBtn.addEventListener("click", async () => {
+    if (!currentLessonId) return;
+    generateBtn.disabled = true;
+    generateBtn.innerHTML = '<span class="spinner"></span> Generating…';
+    try {
+      const res  = await fetch(`/api/lessons/${currentLessonId}/generate-quiz`, { method:"POST" });
+      const data = await res.json();
+      if (!res.ok) { showErr(data.detail || "Generation failed."); }
+      else {
+        document.getElementById("successMsg").textContent = `${data.title} created — ${data.total_items} questions!`;
+        document.getElementById("alertSuccess").className = "alert alert-success show";
+        await loadQuizList(currentLessonId);
+      }
+    } catch { showErr("Network error."); }
+    finally {
+      generateBtn.disabled = false;
+      generateBtn.innerHTML = "⚡ Generate Quiz";
+    }
+  });
+
+  // ── Start quiz ─────────────────────────────────────────────────────────────
+  async function startQuiz(quizId) {
+    try {
+      const res  = await fetch(`/api/quizzes/${quizId}`);
+      const data = await res.json();
+      if (!res.ok) { showErr("Could not load quiz."); return; }
+
+      currentQuizId = quizId;
+      currentQuiz   = data;
+      userAnswers   = {};
+
+      document.getElementById("activeQuizTitle").textContent = data.title;
+      document.getElementById("qProgress").textContent = `${data.total_items} questions`;
+
+      renderQuestions(data.questions);
+
+      setupArea.style.display   = "none";
+      resultsArea.style.display = "none";
+      quizArea.style.display    = "block";
+    } catch { showErr("Failed to load quiz."); }
+  }
+
+  function renderQuestions(questions) {
+    questionsEl.innerHTML = "";
+    questions.sort((a,b) => a.item_order - b.item_order);
+
+    questions.forEach((q, idx) => {
+      const block = document.createElement("div");
+      block.className = "question-block";
+
+      const typeLabel = {
+        multiple_choice: "Multiple Choice",
+        true_false:      "True or False",
+        identification:  "Identification",
+      }[q.question_type] || q.question_type;
+
+      let inputHtml = "";
+
+      if (q.question_type === "multiple_choice" || q.question_type === "true_false") {
+        const choicesHtml = (q.choices || []).map(c =>
+          `<button class="choice-btn" data-qid="${q.id}" data-val="${escAttr(c)}"
+            onclick="selectChoice(this, ${q.id}, '${escJs(c)}')">${escHtml(c)}</button>`
+        ).join("");
+        inputHtml = `<div class="choices">${choicesHtml}</div>`;
+      } else {
+        inputHtml = `<input class="id-input" id="id-input-${q.id}" type="text"
+          placeholder="Type your answer…"
+          oninput="userAnswers[${q.id}] = this.value" />`;
+      }
+
+      block.innerHTML = `
+        <span class="q-type-badge">${typeLabel}</span>
+        <div class="q-text">${idx + 1}. ${escHtml(q.question_text)}</div>
+        ${inputHtml}
+        <div id="feedback-${q.id}" style="margin-top:.5rem;font-size:.8rem;display:none;"></div>`;
+
+      questionsEl.appendChild(block);
+    });
+  }
+
+  function selectChoice(btn, qId, val) {
+    // Deselect siblings
+    btn.closest(".choices").querySelectorAll(".choice-btn").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    userAnswers[qId] = val;
+  }
+
+  // ── Submit ─────────────────────────────────────────────────────────────────
+  document.getElementById("submitBtn").addEventListener("click", async () => {
+    if (!currentQuiz) return;
+
+    // Check all answered
+    const unanswered = currentQuiz.questions.filter(q => !userAnswers[q.id]);
+    if (unanswered.length) {
+      showErr(`Please answer all questions. ${unanswered.length} question(s) remaining.`);
+      // Scroll to first unanswered
+      const firstId = unanswered[0].id;
+      document.querySelector(`[data-qid="${firstId}"], #id-input-${firstId}`)?.scrollIntoView({behavior:"smooth", block:"center"});
+      return;
+    }
+
+    document.getElementById("submitBtn").disabled = true;
+    document.getElementById("submitBtn").innerHTML = '<span class="spinner"></span> Submitting…';
+
+    const payload = {
+      answers: Object.entries(userAnswers).map(([qid, ans]) => ({
+        question_id: parseInt(qid), answer: ans
+      }))
+    };
+
+    try {
+      const res  = await fetch(`/api/quizzes/${currentQuizId}/submit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) { showErr(data.detail || "Submit failed."); return; }
+      showResults(data);
+    } catch { showErr("Network error on submit."); }
+    finally {
+      document.getElementById("submitBtn").disabled = false;
+      document.getElementById("submitBtn").innerHTML = "Submit Quiz";
+    }
+  });
+
+  // ── Results ────────────────────────────────────────────────────────────────
+  function showResults(data) {
+    quizArea.style.display    = "none";
+    resultsArea.style.display = "block";
+
+    document.getElementById("scoreBig").textContent  = `${data.score} / ${data.total}`;
+    document.getElementById("scorePct").textContent  = `${data.percentage}%`;
+
+    let label = "Keep studying! You'll get it. 💪";
+    if (data.percentage >= 90) label = "Outstanding! 🎉";
+    else if (data.percentage >= 75) label = "Great job! 👍";
+    else if (data.percentage >= 60) label = "Good effort! Keep reviewing. 📚";
+    document.getElementById("scoreLabel").textContent = label;
+
+    const detail = document.getElementById("resultsDetail");
+    detail.innerHTML = "";
+    data.results.forEach(r => {
+      const div = document.createElement("div");
+      div.className = `result-item ${r.is_correct ? "pass" : "fail"}`;
+      div.innerHTML = `
+        <div class="result-q">${r.is_correct ? "✅" : "❌"} ${escHtml(r.question_text)}</div>
+        <div class="result-your">Your answer: <strong>${escHtml(r.your_answer || "—")}</strong></div>
+        ${!r.is_correct ? `<div class="result-correct">Correct answer: <strong>${escHtml(r.correct_answer)}</strong></div>` : ""}`;
+      detail.appendChild(div);
+    });
+  }
+
+  document.getElementById("retakeBtn").addEventListener("click", () => startQuiz(currentQuizId));
+  document.getElementById("newQuizBtn").addEventListener("click", () => {
+    resultsArea.style.display = "none";
+    setupArea.style.display   = "block";
+    generateBtn.click();
+  });
+  document.getElementById("backFromResultsBtn").addEventListener("click", () => {
+    resultsArea.style.display = "none";
+    setupArea.style.display   = "block";
+    if (currentLessonId) loadQuizList(currentLessonId);
+  });
+  document.getElementById("backToListBtn").addEventListener("click", () => {
+    quizArea.style.display  = "none";
+    setupArea.style.display = "block";
+  });
+
+  // ── Delete quiz ────────────────────────────────────────────────────────────
+  async function deleteQuiz(quizId) {
+    if (!confirm("Delete this quiz?")) return;
+    await fetch(`/api/quizzes/${quizId}`, { method:"DELETE" });
+    if (currentLessonId) loadQuizList(currentLessonId);
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────────────────
+  function showErr(msg) {
+    document.getElementById("errorMsg").textContent = msg;
+    document.getElementById("alertError").className = "alert alert-error show";
+    setTimeout(() => document.getElementById("alertError").className = "alert alert-error", 5000);
+  }
+  function escHtml(s) {
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function escJs(s) { return String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'"); }
+  function escAttr(s) { return String(s).replace(/"/g,"&quot;"); }
+
+  init();
+</script>
+</body>
+</html>

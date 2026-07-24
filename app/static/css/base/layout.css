@@ -1,0 +1,18 @@
+/* ── layout.css ──────────────────────────────────────────────────────────── */
+/* Page shell + responsive rules shared by every page                       */
+
+.page {
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .navbar       { padding: 0 1rem; gap: 1rem; }
+  .page         { padding: 1.5rem 1rem; }
+  .fc-shell     { padding: 1.5rem 1rem; }
+  .quiz-shell   { padding: 1.5rem 1rem; }
+  .lesson-item  { flex-direction: column; align-items: flex-start; }
+  .quiz-item    { flex-direction: column; align-items: flex-start; }
+}

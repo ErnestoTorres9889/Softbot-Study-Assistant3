@@ -1,0 +1,42 @@
+/* ── alerts.css ──────────────────────────────────────────────────────────── */
+
+.alert {
+  border-radius: var(--radius);
+  padding: .85rem 1.1rem;
+  font-size: .875rem;
+  font-weight: 700;
+  display: none;
+  margin-top: 1rem;
+  align-items: center;
+  gap: .5rem;
+}
+.alert.show { display: flex; }
+.alert-success {
+  background: #d7f5b1;
+  border: 2px solid var(--primary);
+  color: var(--primary-dk);
+}
+.alert-error {
+  background: #ffe8e8;
+  border: 2px solid var(--danger);
+  color: var(--danger-dk);
+}
+
+/* ── Badges ──────────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: .25rem .7rem;
+  border-radius: var(--radius-pill);
+  font-size: .72rem;
+  font-weight: 800;
+  background: var(--primary-lt);
+  color: var(--primary-dk);
+  border: 2px solid var(--primary);
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+.badge-blue {
+  background: #dff1fd;
+  color: var(--secondary-dk);
+  border-color: var(--secondary);
+}

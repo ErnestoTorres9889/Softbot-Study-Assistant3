@@ -1,0 +1,55 @@
+/* ── tokens.css ──────────────────────────────────────────────────────────── */
+/* Single source of truth for the SoftBot design system.                    */
+/* Theme: Duolingo-inspired — bright green, clean white, friendly & fun     */
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  /* ── Colors ── */
+  --bg:           #f7f7f7;        /* page background — off-white */
+  --surface:      #ffffff;        /* card / panel surface */
+  --surface2:     #f0fce8;        /* tinted surface — light green wash */
+  --border:       #e5e5e5;        /* default border */
+  --border-focus: #58cc02;        /* focus rings */
+
+  --primary:      #58cc02;        /* Duolingo green */
+  --primary-dk:   #46a302;        /* hover / pressed green */
+  --primary-lt:   #d7f5b1;        /* pale green tint */
+
+  --secondary:    #1cb0f6;        /* Duolingo sky blue */
+  --secondary-dk: #0d96d8;
+
+  --accent:       #ffc800;        /* Duolingo yellow */
+  --accent-dk:    #e0a800;
+
+  --danger:       #ff4b4b;        /* red for errors / delete */
+  --danger-dk:    #e03d3d;
+  --success:      #58cc02;
+
+  --text:         #3c3c3c;        /* primary body text */
+  --text-light:   #777777;        /* secondary / muted text */
+  --text-inv:     #ffffff;        /* text on dark/colored bg */
+
+  --muted:        #afafaf;        /* placeholder / disabled */
+
+  /* ── Shape ── */
+  --radius:       12px;
+  --radius-lg:    16px;
+  --radius-xl:    24px;
+  --radius-pill:  999px;
+
+  /* ── Type ── */
+  --font:         'Nunito', system-ui, sans-serif;
+  --mono:         'JetBrains Mono', monospace;
+
+  /* ── Shadow ── */
+  --shadow-sm:    0 2px 8px rgba(0,0,0,.07);
+  --shadow-md:    0 4px 16px rgba(0,0,0,.1);
+  --shadow-btn:           0 4px 0 var(--primary-dk);   /* 3-D button effect */
+  --shadow-btn-secondary: 0 4px 0 var(--secondary-dk);
+  --shadow-btn-accent:    0 4px 0 var(--accent-dk);
+  --shadow-btn-danger:    0 4px 0 var(--danger-dk);
+
+  /* ── Motion ── */
+  --transition:   150ms ease;
+}

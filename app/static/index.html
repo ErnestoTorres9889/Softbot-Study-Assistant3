@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoftBot — Study Assistant</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="brand" href="/static/index.html">🤖 Soft<span class="brand-accent">Bot</span></a>
+<div class="nav-links">
+    <a href="/static/index.html">Home</a>
+    <a href="/static/lessons.html">My Lessons</a>
+    <a href="/static/quiz.html">Quiz</a>
+    <a href="/static/schedule.html">Schedule</a>
+    <a href="/static/progress.html">Progress</a>
+  </div>
+</nav>
+
+<main class="page">
+  <h1 class="page-title">Your Study Assistant 🎓</h1>
+  <p class="page-sub">Upload a lesson, generate quizzes and flashcards, and track your progress.</p>
+
+  <div id="focusStatus" class="hint-box" style="display:none; margin-bottom:1.5rem;">
+    <strong>Currently focused:</strong> <span id="focusTitle"></span>
+    <span style="margin:0 .5rem">·</span>
+    <a href="/static/lessons.html" class="btn btn-sm btn-ghost">Change Focus</a>
+    <a href="/static/quiz.html" class="btn btn-sm btn-primary">Take Quiz</a>
+    <a href="/static/flashcards.html" class="btn btn-sm btn-ghost">Study Flashcards</a>
+  </div>
+
+  <div class="feature-grid">
+
+    <a href="/static/upload.html" class="feature-card">
+      <span class="feature-card-icon">📄</span>
+      <div class="feature-card-title">Add Lesson</div>
+      <div class="feature-card-desc">Upload a .txt file to use as your study material.</div>
+    </a>
+
+    <a href="/static/lessons.html" class="feature-card">
+      <span class="feature-card-icon">📚</span>
+      <div class="feature-card-title">My Lessons</div>
+      <div class="feature-card-desc">View all uploaded lessons and their content.</div>
+    </a>
+
+    <a href="/static/flashcards.html" class="feature-card">
+      <span class="feature-card-icon">🃏</span>
+      <div class="feature-card-title">Flashcards</div>
+      <div class="feature-card-desc">Generate and study flashcards from your lessons.</div>
+    </a>
+
+    <a href="/static/quiz.html" class="feature-card">
+      <span class="feature-card-icon">📝</span>
+      <div class="feature-card-title">Quizzes</div>
+      <div class="feature-card-desc">Take auto-generated quizzes from your lessons.</div>
+    </a>
+
+    <a href="/static/progress.html" class="feature-card">
+      <span class="feature-card-icon">📈</span>
+      <div class="feature-card-title">Progress</div>
+      <div class="feature-card-desc">Track your quiz scores and lesson mastery.</div>
+    </a>
+
+<a href="/static/schedule.html" class="feature-card">
+      <span class="feature-card-icon">📅</span>
+      <div class="feature-card-title">Schedule</div>
+      <div class="feature-card-desc">Get a helpful suggestion for when to study.</div>
+    </a>
+
+  </div>
+</main>
+
+<script src="/static/js/utils.js"></script>
+<script>
+  async function loadFocusStatus() {
+    try {
+      const res = await fetch("/api/focus");
+      const data = await res.json();
+      if (data.lesson_id) {
+        document.getElementById("focusTitle").textContent = data.lesson_title;
+        document.getElementById("focusStatus").style.display = "block";
+      }
+    } catch { /* silent */ }
+  }
+  loadFocusStatus();
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+/* ── cards.css ───────────────────────────────────────────────────────────── */
+
+.card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Feature cards on home page */
+.feature-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  margin-top: 1rem;
+}
+
+.feature-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 1.25rem;
+  cursor: pointer;
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+  text-decoration: none;
+  display: block;
+  box-shadow: var(--shadow-sm);
+}
+.feature-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  text-decoration: none;
+}
+.feature-card.disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.feature-card-icon  { font-size: 2.25rem; margin-bottom: .75rem; display: block; }
+.feature-card-title { font-weight: 800; font-size: 1rem; color: var(--text); margin-bottom: .3rem; }
+.feature-card-desc  { font-size: .85rem; color: var(--text-light); line-height: 1.5; }

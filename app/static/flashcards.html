@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcards — SoftBot</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="brand" href="/static/index.html">🤖 Soft<span class="brand-accent">Bot</span></a>
+  <div class="nav-links">
+    <a href="/static/index.html">Home</a>
+    <a href="/static/lessons.html">My Lessons</a>
+    <a href="/static/quiz.html">Quiz</a>
+    <a href="/static/schedule.html">Schedule</a>
+    <a href="/static/progress.html">Progress</a>
+  </div>
+</nav>
+
+<main class="fc-shell">
+  <h1 class="page-title">Flashcards</h1>
+  <p class="page-sub">Pick a lesson, generate cards, then click a card to flip it.</p>
+
+  <!-- Lesson picker + generate button -->
+  <div class="top-bar">
+    <select id="lessonSelect" class="styled-select">
+      <option value="">— Select a lesson —</option>
+    </select>
+    <button class="btn btn-primary" id="generateBtn" disabled>⚡ Generate</button>
+  </div>
+
+  <div class="alert alert-success" id="alertSuccess">✅ <span id="successMsg"></span></div>
+  <div class="alert alert-error"   id="alertError">⚠️ <span id="errorMsg"></span></div>
+
+  <!-- Card area (hidden until cards exist) -->
+  <div id="cardArea" style="display:none;">
+
+    <div class="fc-progress-wrap">
+      <div class="fc-prog-label" id="progLabel">Card 1 of 0</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="fc-viewport">
+      <div class="fc-card" id="fcCard">
+        <div class="fc-face fc-front">
+          <div class="fc-label">Question</div>
+          <div class="fc-question" id="fcQuestion"></div>
+          <div class="fc-hint">Click to reveal answer</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-label">Answer</div>
+          <pre class="fc-answer" id="fcAnswer"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-controls">
+      <button class="btn btn-ghost" id="prevBtn">← Prev</button>
+      <span class="fc-counter" id="fcCounter">1 / 1</span>
+      <button class="btn btn-ghost" id="nextBtn">Next →</button>
+    </div>
+
+    <div class="fc-extra-controls">
+      <button class="btn btn-ghost btn-sm" id="shuffleBtn">🔀 Shuffle</button>
+      <button class="btn btn-ghost btn-sm" id="resetBtn">↺ Reset order</button>
+    </div>
+  </div>
+
+  <div id="emptyState" style="display:none;">
+    <div class="empty-state">
+      <span class="empty-icon">🃏</span>
+      <p>No flashcards yet. Hit <strong>Generate</strong> to create them from the lesson.</p>
+    </div>
+  </div>
+
+</main>
+
+<script src="/static/js/utils.js"></script>
+<script>
+  const lessonSelect = document.getElementById("lessonSelect");
+  const generateBtn  = document.getElementById("generateBtn");
+  const cardArea     = document.getElementById("cardArea");
+  const emptyState   = document.getElementById("emptyState");
+  const fcCard       = document.getElementById("fcCard");
+  const fcQuestion   = document.getElementById("fcQuestion");
+  const fcAnswer     = document.getElementById("fcAnswer");
+  const fcCounter    = document.getElementById("fcCounter");
+  const progLabel    = document.getElementById("progLabel");
+  const progFill     = document.getElementById("progFill");
+  const prevBtn      = document.getElementById("prevBtn");
+  const nextBtn      = document.getElementById("nextBtn");
+
+  let cards      = [];
+  let cardIndex  = 0;
+  let isFlipped  = false;
+
+  // ── Load lesson list into dropdown ────────────────────────────────────────
+  async function loadLessons() {
+    try {
+      const res  = await fetch("/api/lessons");
+      const data = await res.json();
+      data.forEach(l => {
+        const opt = document.createElement("option");
+        opt.value       = l.id;
+        opt.textContent = l.title;
+        lessonSelect.appendChild(opt);
+      });
+
+      // Auto-select if ?lesson_id= in URL
+      const params = new URLSearchParams(location.search);
+      const pre    = params.get("lesson_id");
+      if (pre) {
+        lessonSelect.value = pre;
+        lessonSelect.dispatchEvent(new Event("change"));
+      }
+    } catch {
+      showErr("Could not load lessons.");
+    }
+  }
+
+  lessonSelect.addEventListener("change", () => {
+    generateBtn.disabled = !lessonSelect.value;
+    if (lessonSelect.value) loadExistingCards(lessonSelect.value);
+    else { cardArea.style.display = "none"; emptyState.style.display = "none"; }
+  });
+
+  // ── Load already-generated cards (if any) ────────────────────────────────
+  async function loadExistingCards(lessonId) {
+    try {
+      const res  = await fetch(`/api/lessons/${lessonId}/flashcards`);
+      const data = await res.json();
+      if (data.length) {
+        cards = data;
+        cardIndex = 0;
+        showCardArea();
+      } else {
+        cardArea.style.display = "none";
+        emptyState.style.display = "block";
+      }
+    } catch {
+      cardArea.style.display = "none";
+      emptyState.style.display = "block";
+    }
+  }
+
+  // ── Generate ──────────────────────────────────────────────────────────────
+  generateBtn.addEventListener("click", async () => {
+    const lessonId = lessonSelect.value;
+    if (!lessonId) return;
+
+    generateBtn.disabled = true;
+    generateBtn.innerHTML = '<span class="spinner"></span> Generating…';
+
+    try {
+      const res  = await fetch(`/api/lessons/${lessonId}/generate-flashcards`, { method: "POST" });
+      const data = await res.json();
+
+      if (!res.ok) {
+        showErr(data.detail || "Generation failed.");
+      } else {
+        document.getElementById("successMsg").textContent =
+          `${data.total_cards} cards generated!`;
+        document.getElementById("alertSuccess").className = "alert alert-success show";
+        await loadExistingCards(lessonId);
+      }
+    } catch {
+      showErr("Network error — is the server running?");
+    } finally {
+      generateBtn.disabled = false;
+      generateBtn.innerHTML = "⚡ Generate";
+    }
+  });
+
+  // ── Card rendering ────────────────────────────────────────────────────────
+  function showCardArea() {
+    emptyState.style.display = "none";
+    cardArea.style.display   = "block";
+    renderCard();
+  }
+
+  function renderCard() {
+    const card = cards[cardIndex];
+    fcQuestion.textContent = card.question;
+    fcAnswer.textContent   = card.answer;
+    fcCard.classList.remove("flipped");
+    isFlipped = false;
+
+    const total = cards.length;
+    const cur   = cardIndex + 1;
+    fcCounter.textContent = `${cur} / ${total}`;
+    progLabel.textContent = `Card ${cur} of ${total}`;
+    progFill.style.width  = `${(cur / total) * 100}%`;
+
+    prevBtn.disabled = cardIndex === 0;
+    nextBtn.disabled = cardIndex === total - 1;
+  }
+
+  // Flip on card click
+  fcCard.addEventListener("click", () => {
+    isFlipped = !isFlipped;
+    fcCard.classList.toggle("flipped", isFlipped);
+  });
+
+  prevBtn.addEventListener("click", () => { if (cardIndex > 0) { cardIndex--; renderCard(); } });
+  nextBtn.addEventListener("click", () => { if (cardIndex < cards.length - 1) { cardIndex++; renderCard(); } });
+
+  // Keyboard navigation
+  document.addEventListener("keydown", e => {
+    if (!cards.length) return;
+    if (e.key === "ArrowRight") nextBtn.click();
+    if (e.key === "ArrowLeft")  prevBtn.click();
+    if (e.key === " ") { e.preventDefault(); fcCard.click(); }
+  });
+
+  // Shuffle
+  document.getElementById("shuffleBtn").addEventListener("click", () => {
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+    cardIndex = 0;
+    renderCard();
+  });
+
+  // Reset order
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    cards.sort((a, b) => a.card_order - b.card_order);
+    cardIndex = 0;
+    renderCard();
+  });
+
+  function showErr(msg) {
+    document.getElementById("errorMsg").textContent = msg;
+    document.getElementById("alertError").className = "alert alert-error show";
+  }
+
+  loadLessons();
+</script>
+</body>
+</html>

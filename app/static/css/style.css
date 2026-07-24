@@ -1,0 +1,30 @@
+/* ── style.css ───────────────────────────────────────────────────────────── */
+/* SoftBot stylesheet entry point.                                          */
+/* This file just wires together the modular pieces below — edit those     */
+/* files directly rather than adding rules here.                           */
+/*                                                                          */
+/*   base/        → tokens, reset, typography, layout (loaded everywhere)  */
+/*   components/  → reusable pieces (navbar, buttons, cards, forms…)       */
+/*   pages/       → styles scoped to a single page                        */
+/* ────────────────────────────────────────────────────────────────────────── */
+
+/* Base */
+@import url('./base/tokens.css');
+@import url('./base/reset.css');
+@import url('./base/typography.css');
+@import url('./base/layout.css');
+
+/* Components */
+@import url('./components/navbar.css');
+@import url('./components/buttons.css');
+@import url('./components/cards.css');
+@import url('./components/forms.css');
+@import url('./components/alerts.css');
+@import url('./components/modal.css');
+@import url('./components/misc.css');
+
+/* Pages */
+@import url('./pages/flashcards.css');
+@import url('./pages/quiz.css');
+@import url('pages/schedule.css');
+@import url('./pages/progress.css');

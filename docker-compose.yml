@@ -1,0 +1,13 @@
+services:
+  softbot:
+    build: .
+    container_name: softbot
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persist the SQLite database and uploads outside the container
+      - ./softbot.db:/app/softbot.db
+      - ./uploads:/app/uploads
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped

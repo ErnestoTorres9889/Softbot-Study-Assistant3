@@ -1,0 +1,108 @@
+/* ── misc.css ────────────────────────────────────────────────────────────── */
+/* Small shared components used in one or two places each                   */
+
+/* Spinner */
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 3px solid rgba(255,255,255,.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+  display: inline-block;
+  vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Progress bar */
+.progress-bar {
+  height: 8px;
+  background: var(--border);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: var(--radius-pill);
+  transition: width .4s ease;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: var(--text-light);
+}
+.empty-state .empty-icon { font-size: 3.5rem; margin-bottom: 1rem; display: block; }
+.empty-state p { font-size: .95rem; }
+
+/* Lesson list */
+.lesson-list { list-style: none; display: flex; flex-direction: column; gap: .75rem; }
+.lesson-item {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  box-shadow: var(--shadow-sm);
+}
+.lesson-item:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+.lesson-item.focused {
+  border-color: var(--success);
+  background: linear-gradient(135deg, var(--surface) 0%, rgba(88, 204, 2, .04) 100%);
+  box-shadow: 0 0 0 1px var(--success);
+}
+.lesson-meta  { display: flex; flex-direction: column; gap: .2rem; flex: 1; }
+.lesson-meta-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.lesson-title { font-weight: 800; font-size: .95rem; color: var(--text); }
+.lesson-date  { font-size: .78rem; color: var(--muted); font-family: var(--mono); }
+.lesson-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+/* Lesson content viewer (inside preview modal) */
+.lesson-content {
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  font-family: var(--mono);
+  font-size: .82rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  color: var(--text-light);
+  max-height: 400px;
+  overflow-y: auto;
+  margin-top: 1rem;
+}
+
+/* Hint box (format tips, info callouts) */
+.hint-box {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface2);
+  border: 2px solid var(--primary-lt);
+  border-radius: var(--radius);
+  font-size: .85rem;
+  color: var(--text-light);
+  line-height: 1.8;
+}
+.hint-box strong { color: var(--text); font-weight: 800; }
+.hint-box code   { color: var(--primary-dk); font-family: var(--mono); font-size: .82rem; background: var(--primary-lt); padding: .1em .35em; border-radius: 4px; }
+
+/* Page-level header bar (title + action on same row) */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: .4rem;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.page-header .page-title { margin-bottom: 0; }

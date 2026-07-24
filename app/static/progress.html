@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Progress — SoftBot</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="stylesheet" href="/static/css/pages/progress.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="brand" href="/static/index.html">🤖 Soft<span class="brand-accent">Bot</span></a>
+  <div class="nav-links">
+    <a href="/static/index.html">Home</a>
+    <a href="/static/upload.html">Add Lesson</a>
+    <a href="/static/lessons.html">My Lessons</a>
+    <a href="/static/progress.html">Progress</a>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="page-header">
+    <h1 class="page-title">Progress Tracker</h1>
+  </div>
+  <p class="page-sub">Track your mastery across all lessons based on quiz performance.</p>
+
+  <div id="progressContainer">
+    <div class="empty-state">
+      <span class="empty-icon">⏳</span>
+      <p>Loading progress…</p>
+    </div>
+  </div>
+
+  <div class="alert alert-error" id="alertError">⚠️ <span id="errorMsg"></span></div>
+</main>
+
+<script src="/static/js/utils.js"></script>
+<script>
+  async function loadProgress() {
+    try {
+      const res  = await fetch("/api/progress");
+      const data = await res.json();
+      const container = document.getElementById("progressContainer");
+
+      if (!data.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <span class="empty-icon">📊</span>
+            <p>No progress data yet. <a href="/static/lessons.html">Focus on a lesson</a> to start tracking.</p>
+          </div>`;
+        return;
+      }
+
+      let html = '<div class="progress-list">';
+      data.forEach(p => {
+        const pct = p.average_score;
+        let barClass = "progress-fill";
+        if (pct < 50) barClass += " fill-low";
+        else if (pct < 75) barClass += " fill-mid";
+        else barClass += " fill-high";
+
+        const masteryBadge = {
+          "Mastered": "badge badge-green",
+          "Advanced": "badge badge-blue",
+          "Intermediate": "badge badge-yellow",
+          "Beginner": "badge badge-red",
+          "Not Started": "badge badge-gray",
+        }[p.mastery] || "badge";
+
+        html += `
+          <div class="progress-card">
+            <div class="progress-card-header">
+              <span class="progress-lesson-title">📘 ${escHtml(p.lesson_title)}</span>
+              <span class="${masteryBadge}">${p.mastery}</span>
+            </div>
+            <div class="progress-stats">
+              <div class="stat">
+                <span class="stat-value">${p.completed_quizzes} / ${p.total_quizzes}</span>
+                <span class="stat-label">Quizzes Done</span>
+              </div>
+              <div class="stat">
+                <span class="stat-value">${p.average_score}%</span>
+                <span class="stat-label">Avg Score</span>
+              </div>
+              <div class="stat">
+                <span class="stat-value">${p.best_score}%</span>
+                <span class="stat-label">Best Score</span>
+              </div>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar">
+                <div class="${barClass}" style="width:${pct}%"></div>
+              </div>
+              <span class="progress-pct">${pct}%</span>
+            </div>
+            ${p.last_attempt ? `<div class="progress-last">Last attempt: ${formatDate(p.last_attempt)}</div>` : ""}
+            ${p.quizzes.map(q => {
+              const qPct = q.best_score !== null ? q.best_score + '%' : '—';
+              const attemptsLabel = q.attempts_count > 0 ? q.attempts_count + ' attempt(s)' : 'Not taken';
+              return `
+                <div class="quiz-row">
+                  <span class="quiz-row-title">${escHtml(q.title)}</span>
+                  <span class="quiz-row-items">${q.total_items} items</span>
+                  <span class="quiz-row-attempts">${attemptsLabel}</span>
+                  <span class="quiz-row-score">${qPct}</span>
+                </div>`;
+            }).join('')}
+          </div>`;
+      });
+      html += '</div>';
+      container.innerHTML = html;
+
+    } catch (err) {
+      document.getElementById("errorMsg").textContent = "Could not load progress — is the server running?";
+      document.getElementById("alertError").className = "alert alert-error show";
+    }
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  loadProgress();
+</script>
+</body>
+</html>

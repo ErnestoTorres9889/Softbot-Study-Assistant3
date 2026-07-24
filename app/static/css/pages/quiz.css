@@ -1,0 +1,129 @@
+/* ── quiz.css ────────────────────────────────────────────────────────────── */
+/* Page-specific styles for quiz.html only                                  */
+
+.quiz-shell { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+
+/* Quiz list */
+.quiz-list { list-style: none; display: flex; flex-direction: column; gap: .75rem; }
+.quiz-item {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  box-shadow: var(--shadow-sm);
+}
+.quiz-item:hover { border-color: var(--primary); box-shadow: var(--shadow-md); }
+.quiz-meta  { display: flex; flex-direction: column; gap: .2rem; }
+.quiz-name  { font-weight: 800; font-size: .95rem; color: var(--text); }
+.quiz-info  { font-size: .78rem; color: var(--muted); font-family: var(--mono); }
+.quiz-item-actions { display: flex; gap: .5rem; align-items: center; }
+
+/* Active quiz */
+.q-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.q-title    { font-size: 1.1rem; font-weight: 900; color: var(--text); }
+.q-progress { font-family: var(--mono); font-size: .82rem; color: var(--text-light); font-weight: 700; }
+.q-type-badge {
+  font-size: .7rem;
+  font-weight: 900;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--primary-dk);
+  margin-bottom: .5rem;
+  display: block;
+}
+
+.question-block {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+.q-text {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+
+/* MC / TF choices */
+.choices { display: flex; flex-direction: column; gap: .5rem; }
+.choice-btn {
+  width: 100%;
+  text-align: left;
+  padding: .75rem 1.1rem;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: .9rem;
+  font-weight: 700;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+.choice-btn:hover:not(:disabled) {
+  border-color: var(--secondary);
+  background: #dff1fd;
+  color: var(--secondary-dk);
+}
+.choice-btn.selected  { border-color: var(--secondary); background: #dff1fd; color: var(--secondary-dk); }
+.choice-btn.correct   { border-color: var(--primary);   background: var(--primary-lt); color: var(--primary-dk); }
+.choice-btn.wrong     { border-color: var(--danger);    background: #ffe8e8; color: var(--danger-dk); }
+
+/* Quiz action row */
+.quiz-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: .75rem;
+  margin-top: 1rem;
+}
+
+/* Results */
+.score-card {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-xl);
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+.score-big   { font-size: 4rem; font-weight: 900; color: var(--primary); line-height: 1; }
+.score-pct   { font-size: 1.2rem; color: var(--text-light); margin-top: .3rem; font-weight: 700; }
+.score-label { font-size: .9rem; color: var(--text-light); margin-top: .75rem; font-weight: 700; }
+
+.result-item {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: .75rem;
+  box-shadow: var(--shadow-sm);
+}
+.result-item.pass { border-left: 4px solid var(--primary); }
+.result-item.fail { border-left: 4px solid var(--danger); }
+.result-q       { font-size: .875rem; font-weight: 800; margin-bottom: .4rem; color: var(--text); }
+.result-your    { font-size: .8rem; color: var(--text-light); font-weight: 600; }
+.result-correct { font-size: .8rem; color: var(--primary-dk); font-weight: 700; }
+
+.results-footer {
+  display: flex;
+  gap: .75rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}

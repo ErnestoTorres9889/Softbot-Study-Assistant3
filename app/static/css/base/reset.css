@@ -1,0 +1,16 @@
+/* ── reset.css ───────────────────────────────────────────────────────────── */
+/* Box model reset + base element defaults                                   */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+a { color: var(--secondary); text-decoration: none; }
+a:hover { color: var(--secondary-dk); text-decoration: underline; }
+button { cursor: pointer; font-family: var(--font); }
+img { max-width: 100%; }

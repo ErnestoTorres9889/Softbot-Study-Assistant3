@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual envs
+venv/
+.venv/
+env/
+.env/
+
+# DB & uploads (mounted as volumes at runtime)
+softbot.db
+uploads/
+
+# Dev/editor
+.git/
+.gitignore
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docs & samples
+README.md
+sample/
+
+# OS
+.DS_Store
+Thumbs.db

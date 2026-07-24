@@ -1,0 +1,76 @@
+/* ── buttons.css ─────────────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .6rem 1.35rem;
+  border-radius: var(--radius-pill);
+  font-size: .9rem;
+  font-weight: 800;
+  border: none;
+  letter-spacing: .01em;
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+  text-decoration: none;
+  user-select: none;
+}
+.btn:hover  { transform: translateY(-1px); text-decoration: none; }
+.btn:active { transform: translateY(2px); }
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--text-inv);
+  box-shadow: var(--shadow-btn);
+}
+.btn-primary:hover  { background: var(--primary-dk); color: var(--text-inv); }
+.btn-primary:active { box-shadow: none; }
+
+.btn-secondary {
+  background: var(--secondary);
+  color: var(--text-inv);
+  box-shadow: var(--shadow-btn-secondary);
+}
+.btn-secondary:hover  { background: var(--secondary-dk); color: var(--text-inv); }
+.btn-secondary:active { box-shadow: none; }
+
+.btn-accent {
+  background: var(--accent);
+  color: var(--text);
+  box-shadow: var(--shadow-btn-accent);
+}
+.btn-accent:hover  { background: var(--accent-dk); }
+.btn-accent:active { box-shadow: none; }
+
+.btn-danger {
+  background: var(--danger);
+  color: var(--text-inv);
+  box-shadow: var(--shadow-btn-danger);
+}
+.btn-danger:hover  { background: var(--danger-dk); color: var(--text-inv); }
+.btn-danger:active { box-shadow: none; }
+
+.btn-success {
+  background: var(--success);
+  color: var(--text-inv);
+  box-shadow: var(--shadow-btn);
+}
+.btn-success:hover  { background: var(--primary-dk); color: var(--text-inv); }
+.btn-success:active { box-shadow: none; }
+
+.btn-ghost {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  color: var(--text-light);
+  box-shadow: 0 2px 0 var(--border);
+}
+.btn-ghost:hover  { border-color: var(--primary); color: var(--primary); }
+.btn-ghost:active { box-shadow: none; }
+
+.btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.btn-sm { padding: .4rem .9rem; font-size: .8rem; }

@@ -1,0 +1,23 @@
+/* ── typography.css ──────────────────────────────────────────────────────── */
+/* Shared text styles used across pages                                      */
+
+.page-title {
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  margin-bottom: .35rem;
+}
+
+.page-sub {
+  color: var(--text-light);
+  font-size: .95rem;
+  margin-bottom: 2rem;
+}
+
+.section-label {
+  font-weight: 800;
+  font-size: .95rem;
+  color: var(--text);
+  margin-bottom: .75rem;
+}

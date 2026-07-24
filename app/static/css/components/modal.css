@@ -1,0 +1,33 @@
+/* ── modal.css ───────────────────────────────────────────────────────────── */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 2rem;
+  width: min(480px, 92vw);
+  transform: translateY(16px) scale(.97);
+  transition: transform 220ms;
+  box-shadow: var(--shadow-md);
+}
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+.modal h3 { font-size: 1.2rem; font-weight: 900; margin-bottom: .5rem; color: var(--text); }
+.modal p  { color: var(--text-light); font-size: .875rem; margin-bottom: 1.5rem; }
+.modal-wide { width: min(640px, 94vw); }
+.modal-actions { display: flex; gap: .75rem; justify-content: flex-end; }
+.modal-date { font-size: .82rem; color: var(--muted); margin-bottom: .5rem !important; }

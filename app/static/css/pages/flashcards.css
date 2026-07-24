@@ -1,0 +1,110 @@
+/* ── flashcards.css ──────────────────────────────────────────────────────── */
+/* Page-specific styles for flashcards.html only                            */
+
+.fc-shell {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+
+/* Flip card */
+.fc-viewport  { perspective: 1200px; margin: 1.5rem 0; }
+.fc-card {
+  width: 100%;
+  min-height: 260px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform .5s cubic-bezier(.4,0,.2,1);
+  cursor: pointer;
+}
+.fc-card.flipped { transform: rotateY(180deg); }
+
+.fc-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+.fc-front {
+  background: var(--surface);
+}
+.fc-back {
+  background: var(--surface2);
+  border-color: var(--primary);
+  transform: rotateY(180deg);
+}
+
+.fc-label {
+  font-size: .72rem;
+  font-weight: 900;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: .75rem;
+}
+.fc-question {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1.4;
+}
+.fc-answer {
+  font-size: .9rem;
+  color: var(--text-light);
+  white-space: pre-wrap;
+  text-align: left;
+  line-height: 1.7;
+  max-height: 300px;
+  overflow-y: auto;
+  width: 100%;
+  font-family: var(--font);
+}
+.fc-hint {
+  font-size: .75rem;
+  color: var(--muted);
+  margin-top: .75rem;
+  font-weight: 700;
+}
+
+/* Card controls */
+.fc-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: .5rem;
+}
+.fc-counter {
+  font-family: var(--mono);
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--text-light);
+  min-width: 70px;
+  text-align: center;
+}
+.fc-extra-controls {
+  text-align: center;
+  margin-top: 1.25rem;
+  display: flex;
+  gap: .5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Progress wrap above card */
+.fc-progress-wrap { margin-bottom: 1rem; }
+.fc-prog-label {
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--text-light);
+  margin-bottom: .4rem;
+}

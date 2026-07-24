@@ -1,0 +1,298 @@
+LESSON: Introduction to Data Structures
+
+1. LEARNING OBJECTIVES
+After completing this lesson, you should be able to:
+- Define what a data structure is.
+- Explain why data structures are important.
+- Differentiate between linear and non-linear data structures.
+- Identify common real-world applications.
+
+2. DEFINITION
+A data structure is a method of organizing, storing, and managing data so that it can be accessed, modified, and processed efficiently.
+
+Every program stores data. Choosing the right data structure helps improve performance, reduce memory usage, and simplify problem solving.
+
+3. WHY DATA STRUCTURES MATTER
+Data structures are important because they:
+- Improve program efficiency.
+- Speed up searching and sorting.
+- Reduce memory consumption.
+- Make algorithms easier to implement.
+- Handle large amounts of data effectively.
+
+Without proper data structures, programs become slower and more difficult to maintain.
+
+4. BASIC TERMINOLOGIES
+
+Data
+Raw facts or information processed by a computer.
+
+Information
+Meaningful data after processing.
+
+Node
+An individual element in a data structure.
+
+Pointer (Reference)
+A connection that points to another memory location.
+
+Index
+The position of an element inside a collection.
+
+Element
+A single value stored in a data structure.
+
+5. CLASSIFICATION OF DATA STRUCTURES
+
+Linear Data Structures
+Elements are arranged sequentially.
+
+Examples:
+- Array
+- Linked List
+- Stack
+- Queue
+
+Characteristics:
+- Easy to traverse.
+- One element follows another.
+- Suitable for sequential processing.
+
+Non-Linear Data Structures
+Elements are connected hierarchically or as networks.
+
+Examples:
+- Tree
+- Graph
+
+Characteristics:
+- Multiple relationships between elements.
+- Efficient for complex data organization.
+- Used in file systems, social networks, and maps.
+
+6. ARRAY
+
+Definition
+An array is a collection of elements stored in contiguous memory locations.
+
+Characteristics
+- Fixed size.
+- Same data type.
+- Fast access using indexes.
+- Easy to traverse.
+
+Advantages
+- Constant-time index access.
+- Memory efficient.
+- Simple implementation.
+
+Disadvantages
+- Fixed capacity.
+- Costly insertion and deletion.
+- Requires contiguous memory.
+
+Example
+
+Index:
+0 1 2 3 4
+
+Values:
+10 20 30 40 50
+
+Access:
+array[2] = 30
+
+7. LINKED LIST
+
+Definition
+A linked list consists of nodes connected through references (pointers).
+
+Each node contains:
+- Data
+- Reference to the next node
+
+Characteristics
+- Dynamic size.
+- Efficient insertion and deletion.
+- Sequential access.
+
+Advantages
+- Flexible memory allocation.
+- No unused fixed capacity.
+
+Disadvantages
+- Slower searching.
+- Additional memory for references.
+- No direct index access.
+
+Example
+
+10 -> 20 -> 30 -> 40 -> NULL
+
+8. STACK
+
+Definition
+A stack is a linear data structure that follows the Last In, First Out (LIFO) principle.
+
+Operations
+- Push
+- Pop
+- Peek
+- IsEmpty
+
+Example
+
+Push 10
+Push 20
+Push 30
+
+Top
+30
+20
+10
+
+Pop removes 30 first.
+
+Applications
+- Undo feature
+- Browser history
+- Function calls
+- Expression evaluation
+
+9. QUEUE
+
+Definition
+A queue follows the First In, First Out (FIFO) principle.
+
+Operations
+- Enqueue
+- Dequeue
+- Front
+- Rear
+
+Example
+
+Front
+
+10 -> 20 -> 30 -> 40
+
+Rear
+
+Applications
+- Printer queue
+- Ticketing systems
+- Scheduling
+- Customer service systems
+
+10. TREE
+
+Definition
+A tree is a hierarchical data structure consisting of nodes connected by parent-child relationships.
+
+Important Terms
+- Root
+- Parent
+- Child
+- Leaf
+- Height
+- Subtree
+
+Applications
+- File systems
+- Database indexing
+- Decision trees
+- Organization charts
+
+11. GRAPH
+
+Definition
+A graph is a collection of vertices (nodes) connected by edges.
+
+Types
+- Directed Graph
+- Undirected Graph
+- Weighted Graph
+
+Example
+
+A --- B
+|     |
+|     |
+C --- D
+
+Applications
+- GPS navigation
+- Social media
+- Computer networks
+- Recommendation systems
+
+12. COMPARISON OF COMMON DATA STRUCTURES
+
+Array
+- Fixed size
+- Fast random access
+- Slow insertion
+
+Linked List
+- Dynamic size
+- Sequential access
+- Fast insertion
+
+Stack
+- LIFO
+- Access only the top
+
+Queue
+- FIFO
+- Access front and rear
+
+Tree
+- Hierarchical structure
+- Efficient searching
+
+Graph
+- Network structure
+- Multiple relationships
+
+13. REAL-WORLD APPLICATIONS
+
+Arrays
+- Student records
+- Monthly sales
+- Sensor readings
+
+Linked Lists
+- Music playlists
+- Browser navigation
+
+Stacks
+- Undo operations
+- Syntax checking
+
+Queues
+- Print jobs
+- Task scheduling
+
+Trees
+- File directories
+- Database indexes
+
+Graphs
+- Maps
+- Social networks
+- Flight routes
+
+14. KEY TAKEAWAYS
+- Data structures organize information efficiently.
+- Choosing the correct data structure improves program performance.
+- Linear structures store elements sequentially.
+- Non-linear structures represent complex relationships.
+- Arrays are fast for indexing.
+- Linked lists allow dynamic memory allocation.
+- Stacks use LIFO.
+- Queues use FIFO.
+- Trees organize hierarchical data.
+- Graphs model interconnected systems.
+
+15. SUMMARY
+Data structures are fundamental in computer science because they determine how information is organized, accessed, and manipulated. Selecting the appropriate data structure leads to efficient algorithms, better memory management, and faster software applications. Understanding arrays, linked lists, stacks, queues, trees, and graphs provides the foundation for solving more advanced programming problems.

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Lesson — SoftBot</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="brand" href="/static/index.html">🤖 Soft<span class="brand-accent">Bot</span></a>
+  <div class="nav-links">
+    <a href="/static/index.html">Home</a>
+    <a href="/static/lessons.html">My Lessons</a>
+    <a href="/static/quiz.html">Quiz</a>
+    <a href="/static/schedule.html">Schedule</a>
+    <a href="/static/progress.html">Progress</a>
+  </div>
+</nav>
+
+<main class="page">
+  <h1 class="page-title">Add Lesson</h1>
+  <p class="page-sub">Upload a <strong>.txt</strong> file containing your lesson. The system will clean and store it automatically.</p>
+
+  <div class="card">
+
+    <!-- Drop zone -->
+    <div class="upload-zone" id="dropZone">
+      <span class="upload-icon">📄</span>
+      <strong>Click to choose a file</strong>
+      <p>or drag and drop it here</p>
+      <p class="upload-hint">Only .txt files · UTF-8 encoding</p>
+    </div>
+
+    <!-- Hidden file input -->
+    <input type="file" id="fileInput" accept=".txt" style="display:none;" />
+
+    <!-- Selected file pill -->
+    <div id="filePillWrap" class="file-pill-wrap" style="margin-top:1rem; display:none;">
+      <span class="file-pill" id="filePill">📎 <span id="fileName"></span></span>
+      <button class="btn btn-ghost btn-sm" id="clearFile" style="margin-left:.5rem;">Remove</button>
+    </div>
+
+    <!-- Upload button -->
+    <div style="margin-top:1.5rem;">
+      <button class="btn btn-primary" id="uploadBtn" disabled>
+        <span id="uploadLabel">Upload Lesson 🚀</span>
+      </button>
+    </div>
+
+    <!-- Feedback -->
+    <div class="alert alert-success" id="alertSuccess">✅ <span id="successMsg"></span></div>
+    <div class="alert alert-error"   id="alertError">⚠️ <span id="errorMsg"></span></div>
+
+  </div>
+
+  <!-- Requirements hint -->
+  <div class="hint-box">
+    <strong>Lesson format tips</strong><br />
+    • Save as <code>.txt</code> with <strong>UTF-8</strong> encoding.<br />
+    • Use section headings to help the system organize flashcards later.<br />
+    • Separator lines (<code>====</code>, <code>----</code>) are stripped automatically.<br />
+    • HTML or script tags are removed for safety.
+  </div>
+</main>
+
+<script src="/static/js/utils.js"></script>
+<script>
+  const dropZone   = document.getElementById("dropZone");
+  const fileInput  = document.getElementById("fileInput");
+  const filePillW  = document.getElementById("filePillWrap");
+  const fileNameEl = document.getElementById("fileName");
+  const clearBtn   = document.getElementById("clearFile");
+  const uploadBtn  = document.getElementById("uploadBtn");
+  const uploadLbl  = document.getElementById("uploadLabel");
+  const successMsg = document.getElementById("successMsg");
+  const errorMsg   = document.getElementById("errorMsg");
+
+  let selectedFile = null;
+
+  // Open file picker on click
+  dropZone.addEventListener("click", () => fileInput.click());
+
+  // Drag events
+  dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("dragover"); });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+  dropZone.addEventListener("drop", e => {
+    e.preventDefault();
+    dropZone.classList.remove("dragover");
+    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
+
+  // File picker change
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files.length) handleFile(fileInput.files[0]);
+  });
+
+  function handleFile(file) {
+    if (!file.name.toLowerCase().endsWith(".txt")) {
+      document.getElementById("alertError").querySelector("span").textContent = "Only .txt files are accepted.";
+      document.getElementById("alertError").className = "alert alert-error show";
+      return;
+    }
+    selectedFile = file;
+    fileNameEl.textContent = file.name;
+    filePillW.style.display = "block";
+    uploadBtn.disabled = false;
+  }
+
+  clearBtn.addEventListener("click", () => {
+    selectedFile = null;
+    fileInput.value = "";
+    filePillW.style.display = "none";
+    uploadBtn.disabled = true;
+  });
+
+  uploadBtn.addEventListener("click", async () => {
+    if (!selectedFile) return;
+
+    uploadBtn.disabled = true;
+    uploadLbl.innerHTML = '<span class="spinner"></span> Uploading…';
+
+    const form = new FormData();
+    form.append("file", selectedFile);
+
+    try {
+      const res  = await fetch("/api/upload-lesson", { method: "POST", body: form });
+      const data = await res.json();
+
+      if (!res.ok) {
+        successMsg.textContent = "";
+        errorMsg.textContent = data.detail || "Upload failed.";
+        document.getElementById("alertError").className = "alert alert-error show";
+      } else {
+        errorMsg.textContent = "";
+        successMsg.textContent = `"${data.title}" saved! Lesson ID: ${data.lesson_id}`;
+        document.getElementById("alertSuccess").className = "alert alert-success show";
+        clearBtn.click();
+      }
+    } catch (err) {
+      errorMsg.textContent = "Network error — is the server running?";
+      document.getElementById("alertError").className = "alert alert-error show";
+    } finally {
+      uploadBtn.disabled = false;
+      uploadLbl.textContent = "Upload Lesson 🚀";
+    }
+  });
+</script>
+</body>
+</html>

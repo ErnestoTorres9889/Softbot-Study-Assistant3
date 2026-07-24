@@ -1,0 +1,170 @@
+/* ── schedule.css ────────────────────────────────────────────────────────── */
+/* Page-specific styles for schedule.html only                              */
+
+.sched-shell { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+
+/* ── Busy slot form row ── */
+.busy-row {
+  display: flex;
+  gap: .6rem;
+  align-items: center;
+  flex-wrap: wrap;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: .75rem 1rem;
+  margin-bottom: .6rem;
+}
+.busy-row select,
+.busy-row input[type="time"] {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: .5rem .9rem;
+  font-size: .85rem;
+  font-family: var(--font);
+  font-weight: 700;
+  color: var(--text);
+}
+.busy-row select:focus,
+.busy-row input[type="time"]:focus { outline: none; border-color: var(--primary); }
+.busy-row .row-label {
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--text-light);
+}
+.busy-row .remove-row-btn {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--danger);
+  font-weight: 900;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: .2rem .5rem;
+}
+.busy-row .remove-row-btn:hover { color: var(--danger-dk); }
+
+/* ── Saved busy slot pill list ── */
+.saved-slots { display: flex; flex-direction: column; gap: .5rem; margin-top: 1rem; }
+.saved-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface2);
+  border: 2px solid var(--primary-lt);
+  border-radius: var(--radius);
+  padding: .65rem 1rem;
+}
+.saved-slot-text {
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.saved-slot-text .day-tag {
+  display: inline-block;
+  background: var(--primary);
+  color: var(--text-inv);
+  border-radius: var(--radius-pill);
+  padding: .15rem .65rem;
+  font-size: .72rem;
+  font-weight: 900;
+  margin-right: .5rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+.saved-slot .remove-slot-btn {
+  background: none;
+  border: none;
+  color: var(--danger);
+  font-weight: 900;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: .2rem .5rem;
+}
+.saved-slot .remove-slot-btn:hover { color: var(--danger-dk); }
+
+/* ── Session length pills ── */
+.length-options {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+  margin: .75rem 0 1.5rem;
+}
+.length-pill {
+  padding: .6rem 1.4rem;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 800;
+  font-size: .9rem;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition), color var(--transition);
+}
+.length-pill:hover { border-color: var(--secondary); }
+.length-pill.selected {
+  border-color: var(--primary);
+  background: var(--primary-lt);
+  color: var(--primary-dk);
+}
+
+/* ── Suggestion results ── */
+.sched-results { display: flex; flex-direction: column; gap: .6rem; margin-top: 1rem; }
+.sched-result-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+.sched-result-card.no-fit { opacity: .6; }
+.sched-day {
+  font-weight: 900;
+  font-size: .95rem;
+  color: var(--text);
+  min-width: 100px;
+}
+.sched-time {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: .95rem;
+  color: var(--primary-dk);
+}
+.sched-no-fit-text {
+  font-size: .82rem;
+  color: var(--text-light);
+  font-style: italic;
+}
+.sched-hint-badge {
+  font-size: .68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--secondary-dk);
+  background: #e3f5ff;
+  border-radius: var(--radius-pill);
+  padding: .2rem .6rem;
+}
+
+/* ── Section divider ── */
+.sched-section-title {
+  font-weight: 900;
+  font-size: 1rem;
+  color: var(--text);
+  margin-bottom: .5rem;
+  margin-top: 1.75rem;
+}
+.sched-disclaimer {
+  font-size: .8rem;
+  color: var(--text-light);
+  background: var(--surface2);
+  border-radius: var(--radius);
+  padding: .75rem 1rem;
+  margin-top: 1.5rem;
+  line-height: 1.6;
+}

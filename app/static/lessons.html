@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Lessons — SoftBot</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="brand" href="/static/index.html">🤖 Soft<span class="brand-accent">Bot</span></a>
+  <div class="nav-links">
+    <a href="/static/index.html">Home</a>
+    <a href="/static/lessons.html">My Lessons</a>
+    <a href="/static/quiz.html">Quiz</a>
+    <a href="/static/schedule.html">Schedule</a>
+    <a href="/static/progress.html">Progress</a>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="page-header">
+    <h1 class="page-title">My Lessons</h1>
+    <a href="/static/upload.html" class="btn btn-primary">+ Add Lesson</a>
+  </div>
+  <p class="page-sub">All uploaded lessons. Click a lesson to preview its content.</p>
+
+  <!-- Lesson list container -->
+  <div id="listContainer">
+    <div class="empty-state">
+      <span class="empty-icon">⏳</span>
+      <p>Loading lessons…</p>
+    </div>
+  </div>
+
+  <div class="alert alert-error" id="alertError">⚠️ <span id="errorMsg"></span></div>
+</main>
+
+<!-- Lesson Preview Modal -->
+<div class="modal-overlay" id="previewModal">
+  <div class="modal modal-wide">
+    <h3 id="modalTitle">Lesson Preview</h3>
+    <p id="modalDate" class="modal-date"></p>
+    <div class="lesson-content" id="modalContent"></div>
+    <div class="modal-actions" style="margin-top:1rem;">
+      <button class="btn btn-ghost" onclick="closeModal('previewModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <h3>Delete Lesson?</h3>
+    <p id="deleteModalMsg">This lesson will be permanently removed.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/utils.js"></script>
+<script>
+  let pendingDeleteId = null;
+
+  async function loadLessons() {
+    try {
+      const res  = await fetch("/api/lessons");
+      const data = await res.json();
+
+      const focusedId = await getFocusedLessonId();
+
+      const container = document.getElementById("listContainer");
+
+      if (!data.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <span class="empty-icon">📭</span>
+            <p>No lessons yet. <a href="/static/upload.html">Upload one to get started.</a></p>
+          </div>`;
+        return;
+      }
+
+      const ul = document.createElement("ul");
+      ul.className = "lesson-list";
+
+      data.forEach(lesson => {
+        const isFocused = lesson.id === focusedId;
+        const li = document.createElement("li");
+        li.className = "lesson-item" + (isFocused ? " focused" : "");
+        li.innerHTML = `
+          <div class="lesson-meta">
+            <div class="lesson-meta-top">
+              <span class="lesson-title">📘 ${escHtml(lesson.title)}</span>
+              <button class="btn btn-sm ${isFocused ? 'btn-success' : 'btn-ghost'}" onclick="toggleFocus(${lesson.id}, ${isFocused})" style="flex-shrink:0;">
+                ${isFocused ? '★ Focused' : '☆ Focus'}
+              </button>
+            </div>
+            <span class="lesson-date">Uploaded ${formatDate(lesson.uploaded_at)} · ID #${lesson.id}</span>
+          </div>
+          <div class="lesson-actions">
+            <button class="btn btn-ghost" onclick="previewLesson(${lesson.id}, '${escJs(lesson.title)}', '${escJs(lesson.uploaded_at)}')">View</button>
+            <a href="/static/flashcards.html?lesson_id=${lesson.id}" class="btn btn-primary">🃏 Flashcards</a>
+            <a href="/static/quiz.html?lesson_id=${lesson.id}" class="btn btn-secondary">📝 Quiz</a>
+            <button class="btn btn-danger" onclick="promptDelete(${lesson.id}, '${escJs(lesson.title)}')">Delete</button>
+          </div>`;
+        ul.appendChild(li);
+      });
+
+      container.innerHTML = "";
+      container.appendChild(ul);
+
+    } catch (err) {
+      document.getElementById("errorMsg").textContent = "Could not load lessons — is the server running?";
+      document.getElementById("alertError").className = "alert alert-error show";
+    }
+  }
+
+  async function previewLesson(id, title, date) {
+    try {
+      const res  = await fetch(`/api/lessons/${id}`);
+      const data = await res.json();
+      document.getElementById("modalTitle").textContent = data.title;
+      document.getElementById("modalDate").textContent  = "Uploaded " + formatDate(data.uploaded_at);
+      document.getElementById("modalContent").textContent = data.clean_content;
+      document.getElementById("previewModal").classList.add("open");
+    } catch {
+      alert("Could not load lesson content.");
+    }
+  }
+
+  function promptDelete(id, title) {
+    pendingDeleteId = id;
+    document.getElementById("deleteModalMsg").textContent =
+      `"${title}" will be permanently removed. This cannot be undone.`;
+    document.getElementById("deleteModal").classList.add("open");
+  }
+
+  document.getElementById("confirmDeleteBtn").addEventListener("click", async () => {
+    if (!pendingDeleteId) return;
+    try {
+      const res = await fetch(`/api/lessons/${pendingDeleteId}`, { method: "DELETE" });
+      if (res.ok) {
+        closeModal("deleteModal");
+        loadLessons();
+      }
+    } catch {
+      alert("Delete failed.");
+    }
+  });
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  // Close modal on backdrop click
+  document.querySelectorAll(".modal-overlay").forEach(overlay => {
+    overlay.addEventListener("click", e => {
+      if (e.target === overlay) overlay.classList.remove("open");
+    });
+  });
+
+  async function getFocusedLessonId() {
+    try {
+      const res = await fetch("/api/focus");
+      const data = await res.json();
+      return data.lesson_id;
+    } catch { return null; }
+  }
+
+  async function toggleFocus(lessonId, isCurrentlyFocused) {
+    if (isCurrentlyFocused) {
+      await fetch("/api/focus", { method: "DELETE" });
+    } else {
+      const btn = event.target;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Generating…';
+      try {
+        const res = await fetch("/api/focus", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ lesson_id: lessonId }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.detail || "Failed to set focus.");
+          btn.disabled = false;
+          btn.innerHTML = '☆ Focus';
+          return;
+        }
+      } catch {
+        alert("Network error.");
+        btn.disabled = false;
+        btn.innerHTML = '☆ Focus';
+        return;
+      }
+    }
+    loadLessons();
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function escJs(str) {
+    return str.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+  }
+
+  loadLessons();
+</script>
+</body>
+</html>

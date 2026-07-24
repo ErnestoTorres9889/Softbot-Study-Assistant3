@@ -1,0 +1,271 @@
+LESSON: Dynamic Programming
+
+1. LEARNING OBJECTIVES
+After completing this lesson, you should be able to:
+- Define dynamic programming.
+- Explain the principles of overlapping subproblems and optimal substructure.
+- Differentiate dynamic programming from recursion and divide-and-conquer.
+- Understand memoization and tabulation techniques.
+- Apply dynamic programming to common programming problems.
+
+2. DEFINITION
+Dynamic Programming (DP) is an algorithm design technique used to solve complex problems by breaking them into smaller, overlapping subproblems. Instead of solving the same subproblem repeatedly, dynamic programming stores previously computed results and reuses them.
+
+The main goal of dynamic programming is to improve efficiency by reducing unnecessary computations.
+
+3. WHY DYNAMIC PROGRAMMING MATTERS
+Dynamic programming is important because it:
+- Reduces execution time.
+- Eliminates repeated calculations.
+- Improves algorithm efficiency.
+- Solves optimization problems effectively.
+- Is widely used in software development and competitive programming.
+
+Many problems that take exponential time using recursion can be solved in polynomial time using dynamic programming.
+
+4. KEY CONCEPTS
+
+Subproblem
+A smaller version of the original problem.
+
+Overlapping Subproblems
+The same subproblems are solved multiple times.
+
+Optimal Substructure
+The optimal solution can be built from optimal solutions of smaller subproblems.
+
+State
+A representation of a subproblem.
+
+Transition
+The formula used to move from one state to another.
+
+Base Case
+The simplest case that can be solved directly.
+
+5. CHARACTERISTICS OF DYNAMIC PROGRAMMING
+
+A problem is suitable for dynamic programming if it has:
+- Overlapping subproblems.
+- Optimal substructure.
+- Clearly defined states.
+- Reusable intermediate results.
+
+6. MEMOIZATION (TOP-DOWN APPROACH)
+
+Definition
+Memoization is a dynamic programming technique that uses recursion together with a cache (memory).
+
+When a subproblem is solved, its answer is stored. If the same subproblem appears again, the stored result is returned instead of recomputing it.
+
+Characteristics
+- Uses recursion.
+- Stores computed values.
+- Avoids repeated work.
+- Easy to implement.
+
+Example
+
+fib(5)
+
+fib(5)
+├── fib(4)
+│   ├── fib(3)
+│   └── fib(2)
+└── fib(3)
+
+Without memoization, fib(3) is computed multiple times.
+
+7. TABULATION (BOTTOM-UP APPROACH)
+
+Definition
+Tabulation solves smaller problems first and stores their answers in a table until the final solution is reached.
+
+Characteristics
+- Uses iteration.
+- Does not require recursion.
+- Usually faster than memoization.
+- Avoids recursion stack overhead.
+
+Example
+
+Fibonacci Table
+
+F(0) = 0
+F(1) = 1
+F(2) = 1
+F(3) = 2
+F(4) = 3
+F(5) = 5
+
+Each value is computed only once.
+
+8. MEMOIZATION VS TABULATION
+
+Memoization
+- Top-down approach.
+- Uses recursion.
+- Computes only needed states.
+- Uses recursion stack.
+
+Tabulation
+- Bottom-up approach.
+- Uses loops.
+- Computes all states.
+- No recursion stack.
+
+9. DYNAMIC PROGRAMMING PROCESS
+
+Step 1
+Identify whether the problem has overlapping subproblems.
+
+Step 2
+Determine if optimal substructure exists.
+
+Step 3
+Define the state.
+
+Step 4
+Create the state transition formula.
+
+Step 5
+Determine the base cases.
+
+Step 6
+Compute the answer using memoization or tabulation.
+
+10. EXAMPLE: FIBONACCI SEQUENCE
+
+Definition
+The Fibonacci sequence is defined as:
+
+F(0) = 0
+F(1) = 1
+
+For n >= 2
+
+F(n) = F(n-1) + F(n-2)
+
+Naive Recursion
+
+Problems
+- Repeated calculations.
+- Exponential running time.
+- Inefficient.
+
+Dynamic Programming
+
+Store previous Fibonacci values.
+
+Result
+Time Complexity: O(n)
+
+11. COMMON DYNAMIC PROGRAMMING PROBLEMS
+
+Fibonacci Numbers
+Calculate Fibonacci efficiently.
+
+Climbing Stairs
+Determine the number of ways to reach the top of a staircase.
+
+0/1 Knapsack
+Select items to maximize value without exceeding capacity.
+
+Longest Common Subsequence (LCS)
+Find the longest sequence shared by two strings.
+
+Longest Increasing Subsequence (LIS)
+Find the longest increasing sequence in an array.
+
+Coin Change
+Determine the minimum number of coins needed for a given amount.
+
+Edit Distance
+Measure how many operations are needed to transform one string into another.
+
+Matrix Chain Multiplication
+Determine the most efficient way to multiply matrices.
+
+Rod Cutting
+Maximize profit by cutting a rod into pieces.
+
+12. ADVANTAGES
+
+- Faster than naive recursion.
+- Eliminates redundant computations.
+- Efficient for optimization problems.
+- Produces optimal solutions.
+- Widely applicable in computer science.
+
+13. DISADVANTAGES
+
+- May require large memory.
+- Defining states can be difficult.
+- Some problems are not suitable for dynamic programming.
+- Can be harder to understand for beginners.
+
+14. TIME COMPLEXITY
+
+Naive Fibonacci
+Time Complexity: O(2^n)
+
+Memoization
+Time Complexity: O(n)
+
+Tabulation
+Time Complexity: O(n)
+
+Space Complexity
+Usually O(n), depending on the problem.
+
+15. REAL-WORLD APPLICATIONS
+
+Navigation Systems
+Find optimal routes.
+
+Finance
+Portfolio optimization.
+
+Artificial Intelligence
+Decision making and planning.
+
+Bioinformatics
+DNA sequence alignment.
+
+Text Processing
+Spell checking and edit distance.
+
+Game Development
+Optimal move calculations.
+
+Operations Research
+Resource allocation and scheduling.
+
+16. COMMON MISTAKES
+
+- Using dynamic programming when unnecessary.
+- Defining incorrect states.
+- Forgetting base cases.
+- Not storing intermediate results.
+- Incorrect state transition formulas.
+
+17. BEST PRACTICES
+
+- Verify overlapping subproblems.
+- Clearly define the DP state.
+- Start with base cases.
+- Test with small examples.
+- Optimize space when possible.
+- Choose memoization or tabulation based on the problem.
+
+18. KEY TAKEAWAYS
+
+- Dynamic programming solves problems by reusing solutions to smaller subproblems.
+- It requires overlapping subproblems and optimal substructure.
+- Memoization is a top-down approach using recursion and caching.
+- Tabulation is a bottom-up approach using iteration.
+- Dynamic programming greatly improves the efficiency of many recursive algorithms.
+- Many optimization problems are solved using dynamic programming.
+
+19. SUMMARY
+Dynamic Programming is one of the most powerful algorithm design techniques in computer science. By storing previously computed results, it avoids repeated work and significantly improves performance. The two primary approaches are memoization and tabulation. Dynamic programming is widely used in optimization, pathfinding, string processing, artificial intelligence, finance, and many other real-world applications.
